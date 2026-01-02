@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soumya's Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #6d28d9;
+            --bg-dark: #282c34;
+            --bg-darker: #1a1d24;
+            --bg-light: #343a46;
+            --text: #ffffff;
+            --text-secondary: #a0aec0;
+            --border: #404754;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --soumya-purple: #8b5cf6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+        }
+
+        /* Provided styles */
+        .app { 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: var(--bg-darker);
+            color: var(--text);
+        }
+        
+        .header { 
+            padding: 1rem; 
+            background: linear-gradient(90deg, var(--bg-dark), #1e2230); 
+            color: white; 
+            display: flex; 
+            align-items: center; 
+            gap: 1rem; 
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 { 
+            margin: 0; 
+            flex-grow: 1; 
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--soumya-purple);
+        }
+        
+        .search-bar { 
+            padding: 0.75rem 1rem; 
+            width: 300px; 
+            border-radius: 8px; 
+            border: 1px solid var(--border);
+            background: var(--bg-light);
+            color: var(--text);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.3);
+            width: 320px;
+            border-color: var(--soumya-purple);
+        }
+        
+        .main-layout { 
+            display: flex; 
+            flex: 1; 
+            overflow: hidden; 
+        }
+
+        /* Custom styles */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-dark);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: width 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 70px;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-toggle:hover {
+            color: var(--soumya-purple);
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            padding: 0 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--text);
+        }
+
+        .nav-link.active {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--soumya-purple);
+            border-left-color: var(--soumya-purple);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-text {
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: linear-gradient(135deg, rgba(26, 29, 36, 0.9), rgba(40, 44, 52, 0.9));
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .welcome-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .welcome-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--soumya-purple), #a78bfa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        .welcome-text h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .welcome-text p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .soumya-highlight {
+            color: var(--soumya-purple);
+            font-weight: 700;
+        }
+
+        .content-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: var(--soumya-purple);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .table-container {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem 1.5rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .status.pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 500;
+        }
+
+        .user-email {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .icon-button:hover {
+            background: var(--soumya-purple);
+            transform: scale(1.05);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .user-menu:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--soumya-purple), #a78bfa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .soumya-projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .project-card {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--soumya-purple);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.15);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .project-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .project-status {
+            font-size: 0.85rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--soumya-purple);
+        }
+
+        .project-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .project-progress {
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-light);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--soumya-purple), #a78bfa);
+            border-radius: 3px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .greeting-message {
+            font-size: 0.9rem;
+            color: var(--soumya-purple);
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar .nav-text {
+                opacity: 0;
+                width: 0;
+            }
+            
+            .search-bar {
+                width: 200px;
+            }
+            
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .soumya-projects {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                left: -260px;
+                z-index: 100;
+                height: 100%;
+            }
+            
+            .sidebar.open {
+                left: 0;
+            }
+            
+            .search-bar {
+                display: none;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 span {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block !important;
+            }
+            
+            .welcome-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .welcome-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .footer {
+            padding: 1rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            background: var(--bg-dark);
+        }
+        
+        .dashboard-title {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dashboard-title::after {
+            content: "Soumya's Space";
+            position: absolute;
+            top: -18px;
+            left: 0;
+            font-size: 0.7rem;
+            color: var(--soumya-purple);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1>
+                <i class="fas fa-gem" style="color: var(--soumya-purple);"></i>
+                <span class="dashboard-title">Soumya's Dashboard</span>
+            </h1>
+            <input type="text" class="search-bar" placeholder="Search in Soumya's workspace...">
+            <div class="header-actions">
+                <button class="icon-button" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <button class="icon-button" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <div class="user-menu" id="userMenu">
+                    <div class="user-avatar">S</div>
+                    <div class="user-details">
+                        <div class="user-name">Soumya</div>
+                        <div class="user-email">soumya@dashboard.com</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-layout">
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="nav-title" style="color: var(--soumya-purple);">Soumya's Menu</div>
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">Personal Workspace</div>
+                    <ul class="nav-links">
+                        <li>
+                            <a href="#" class="nav-link active">
+                                <i class="fas fa-home"></i>
+                                <span class="nav-text">My Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-chart-bar"></i>
+                                <span class="nav-text">Soumya's Analytics</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-project-diagram"></i>
+                                <span class="nav-text">My Projects</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-tasks"></i>
+                                <span class="nav-text">My Tasks</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">Collaboration</div>
+                    <ul class="nav-links">
+                        <li>
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-users"></i>
+                                <span class="nav-text">Team Soumya</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-comments"></i>
+                                <span class="nav-text">Messages</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span class="nav-text">Calendar</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-file-contract"></i>
+                                <span class="nav-text">Documents</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section" style="margin-top: auto;">
+                    <ul class="nav-links">
+                        <li>
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-user-cog"></i>
+                                <span class="nav-text">Soumya's Settings</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-link">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span class="nav-text">Logout</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+            
+            <main class="content">
+                <div class="content-header">
+                    <div class="welcome-section">
+                        <div class="welcome-avatar">S</div>
+                        <div class="welcome-text">
+                            <h2>Welcome back, <span class="soumya-highlight">Soumya</span>!</h2>
+                            <p>Here's what's happening in your workspace today.</p>
+                            <div class="greeting-message" id="greetingMessage">
+                                <!-- Dynamic greeting will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                    <button class="icon-button" style="width: auto; padding: 0.75rem 1.5rem;">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                </div>
+                
+                <div class="soumya-projects">
+                    <div class="project-card">
+                        <div class="project-header">
+                            <h3 class="project-title">Soumya's Portfolio</h3>
+                            <span class="project-status">Active</span>
+                        </div>
+                        <p class="project-description">Personal portfolio website showcasing Soumya's projects and skills.</p>
+                        <div class="project-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 85%"></div>
+                            </div>
+                            <div class="progress-text">
+                                <span>Progress</span>
+                                <span>85%</span>
+                            </div>
+                        </div>
+                        <div class="user-info">
+                            <div class="avatar" style="background: rgba(139, 92, 246, 0.2); color: var(--soumya-purple);">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="user-details">
+                                <div class="user-name">Soumya</div>
+                                <div class="user-email">Lead Developer</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="project-card">
+                        <div class="project-header">
+                            <h3 class="project-title">Analytics Dashboard</h3>
+                            <span class="project-status">In Progress</span>
+                        </div>
+                        <p class="project-description">Interactive dashboard for data visualization and business metrics.</p>
+                        <div class="project-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 65%"></div>
+                            </div>
+                            <div class="progress-text">
+                                <span>Progress</span>
+                                <span>65%</span>
+                            </div>
+                        </div>
+                        <div class="user-info">
+                            <div class="avatar" style="background: rgba(139, 92, 246, 0.2); color: var(--soumya-purple);">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="user-details">
+                                <div class="user-name">Soumya</div>
+                                <div class="user-email">Project Manager</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(139, 92, 246, 0.15); color: var(--soumya-purple);">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">42</div>
+                            <div class="stat-label">Soumya's Tasks</div>
+                        </div>
+                        <div style="color: var(--success); font-weight: 600;">
+                            +18.5%
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--success);">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">7</div>
+                            <div class="stat-label">Active Projects</div>
+                        </div>
+                        <div style="color: var(--success); font-weight: 600;">
+                            +2 New
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--warning);">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">128</div>
+                            <div class="stat-label">Hours This Week</div>
+                        </div>
+                        <div style="color: var(--danger); font-weight: 600;">
+                            -12.5%
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: var(--danger);">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">24</div>
+                            <div class="stat-label">Achievements</div>
+                        </div>
+                        <div style="color: var(--success); font-weight: 600;">
+                            +3 New
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">Soumya's Recent Activities</h3>
+                        <button class="icon-button">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Activity</th>
+                                <th>Project</th>
+                                <th>Status</th>
+                                <th>Time Spent</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="avatar" style="background: rgba(139, 92, 246, 0.2); color: var(--soumya-purple);">
+                                            <i class="fas fa-code"></i>
+                                        </div>
+                                        <div class="user-details">
+                                            <div class="user-name">Dashboard Development</div>
+                                            <div class="user-email">Frontend implementation</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Analytics Dashboard</td>
+                                <td><span class="status active">Completed</span></td>
+                                <td>4h 30m</td>
+                                <td>Today</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="avatar" style="background: rgba(16, 185, 129, 0.2); color: var(--success);">
+                                            <i class="fas fa-palette"></i>
+                                        </div>
+                                        <div class="user-details">
+                                            <div class="user-name">UI/UX Design</div>
+                                            <div class="user-email">Portfolio redesign</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Soumya's Portfolio</td>
+                                <td><span class="status active">In Review</span></td>
+                                <td>3h 15m</td>
+                                <td>Yesterday</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="avatar" style="background: rgba(245, 158, 11, 0.2); color: var(--warning);">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                        <div class="user-details">
+                                            <div class="user-name">Team Meeting</div>
+                                            <div class="user-email">Project planning</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Team Soumya</td>
+                                <td><span class="status pending">Scheduled</span></td>
+                                <td>1h 30m</td>
+                                <td>Tomorrow</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="avatar" style="background: rgba(239, 68, 68, 0.2); color: var(--danger);">
+                                            <i class="fas fa-bug"></i>
+                                        </div>
+                                        <div class="user-details">
+                                            <div class="user-name">Bug Fixing</div>
+                                            <div class="user-email">Critical issues</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>All Projects</td>
+                                <td><span class="status active">Ongoing</span></td>
+                                <td>2h 45m</td>
+                                <td>2 days ago</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+        
+        <footer class="footer">
+            <p>© 2023 Soumya's Dashboard. All rights reserved. | Personal workspace for Soumya</p>
+        </footer>
+    </div>
+
+    <script>
+        // Sidebar toggle functionality
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const greetingMessage = document.getElementById('greetingMessage');
+        
+        // Set dynamic greeting based on time of day
+        function setGreeting() {
+            const hour = new Date().getHours();
+            let greeting = "";
+            
+            if (hour < 12) {
+                greeting = "Good morning, Soumya! Ready to conquer the day?";
+            } else if (hour < 17) {
+                greeting = "Good afternoon, Soumya! Hope you're having a productive day!";
+            } else {
+                greeting = "Good evening, Soumya! Time to wrap up and relax.";
+            }
+            
+            greetingMessage.textContent = greeting;
+        }
+        
+        // Call greeting function on page load
+        setGreeting();
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            const icon = sidebarToggle.querySelector('i');
+            if (sidebar.classList.contains('collapsed')) {
+                icon.classList.remove('fa-chevron-left');
+                icon.classList.add('fa-chevron-right');
+            } else {
+                icon.classList.remove('fa-chevron-right');
+                icon.classList.add('fa-chevron-left');
+            }
+        });
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+        
+        // Set active navigation link
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Close mobile sidebar after selection
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('open');
+                }
+                
+                // Update page title based on selection
+                const pageName = link.querySelector('.nav-text').textContent;
+                document.title = `Soumya's Dashboard - ${pageName}`;
+            });
+        });
+        
+        // Search bar focus effect
+        const searchBar = document.querySelector('.search-bar');
+        searchBar.addEventListener('focus', () => {
+            if (window.innerWidth > 1024) {
+                searchBar.style.width = '320px';
+            }
+        });
+        
+        searchBar.addEventListener('blur', () => {
+            if (window.innerWidth > 1024) {
+                searchBar.style.width = '300px';
+            }
+        });
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(e.target) && 
+                !mobileMenuBtn.contains(e.target) &&
+                sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+        
+        // User menu interaction
+        const userMenu = document.getElementById('userMenu');
+        userMenu.addEventListener('click', () => {
+            alert("Soumya's Profile\n\nUsername: Soumya\nEmail: soumya@dashboard.com\nRole: Administrator\nMember since: January 2023");
+        });
+        
+        // Responsive sidebar behavior
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                sidebar.classList.remove('open');
+                
+                if (window.innerWidth <= 1024) {
+                    sidebar.classList.add('collapsed');
+                    sidebarToggle.querySelector('i').classList.remove('fa-chevron-left');
+                    sidebarToggle.querySelector('i').classList.add('fa-chevron-right');
+                } else {
+                    sidebar.classList.remove('collapsed');
+                    sidebarToggle.querySelector('i').classList.remove('fa-chevron-right');
+                    sidebarToggle.querySelector('i').classList.add('fa-chevron-left');
+                }
+            }
+        });
+        
+        // Initialize based on screen size
+        if (window.innerWidth <= 1024) {
+            sidebar.classList.add('collapsed');
+            sidebarToggle.querySelector('i').classList.remove('fa-chevron-left');
+            sidebarToggle.querySelector('i').classList.add('fa-chevron-right');
+        }
+        
+        // Add some interactive animations
+        document.querySelectorAll('.stat-card, .project-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Update greeting every hour
+        setInterval(setGreeting, 3600000);
+    </script>
+</body>
+</html>

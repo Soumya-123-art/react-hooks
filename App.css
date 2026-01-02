@@ -1,0 +1,5 @@
+.app { height: 100vh; display: flex; flex-direction: column; font-family: system-ui, sans-serif; }
+.header { padding: 1rem; background: #282c34; color: white; display: flex; align-items: center; gap: 1rem; }
+.header h1 { margin: 0; flex-grow: 1; }
+.search-bar { padding: 0.5rem; width: 300px; border-radius: 6px; border: none; }
+.main-layout { display: flex; flex: 1; overflow: hidden; }
